@@ -1,6 +1,6 @@
 # Ableton Live 12 RAG-Bot
 
-A chatbot that answers questions about the Ableton Live 12 manual using RAG (retrieval-augmented generation). Ask it anything — it finds the most relevant manual chunks and uses Gemini to write an answer based on what it found.
+A chatbot that answers questions about the Ableton Live 12 manual using RAG (retrieval-augmented generation). Ask it anything: it finds the most relevant manual chunks and uses Gemini to write an answer based on what it found.
 
 ## How it works
 
@@ -9,7 +9,13 @@ A chatbot that answers questions about the Ableton Live 12 manual using RAG (ret
 3. At query time, your question gets the same treatment and the closest chunks are retrieved by cosine similarity.
 4. Gemini writes an answer grounded in those chunks.
 
-Embeddings are fully local — no API key or rate limits needed for indexing. Only generation (one call per question) touches the Google API.
+Embeddings are fully local, so indexing needs no API key and hits no rate limits. Generation touches the Google API: one call per question in English, two if the response language is set to Swedish (a `translate_to_english()` step translates the query before retrieval).
+
+## Evaluation
+
+The app ships with a small evaluation harness. A fixed question set, one in English and one in Swedish, pairs each question with a hand-written ideal answer. The "Run Evaluation" button retrieves with `EVALUATION_TOP_K`, generates an answer, and scores it as the cosine similarity between the embedding of the generated answer and the embedding of the ideal answer. Scores accumulate across the session.
+
+The system prompt gives the model an explicit refusal phrase (`NO_ANSWER_EN` / `NO_ANSWER_SV`) to use when retrieval turns up nothing relevant. In the evaluator a refusal scores 0.00 rather than being skipped, so the grounding guard counts against the score instead of hiding behind it.
 
 ## Project structure
 
@@ -18,6 +24,9 @@ Embeddings are fully local — no API key or rate limits needed for indexing. On
 ├── config.py                # All paths, model names, and settings
 ├── requirements.txt
 ├── .env.example
+│
+├── .streamlit/              # Streamlit theme and server config
+│   └── config.toml
 │
 ├── core/                    # Reusable modules
 │   ├── embeddings.py        # Local sentence-transformers embedding
@@ -29,12 +38,12 @@ Embeddings are fully local — no API key or rate limits needed for indexing. On
 │   ├── chunk_text.py        # Split into headed chunks
 │   └── build_index.py       # Embed chunks and save to Parquet
 │
-├── data/                    # Gitignored — regenerate with pipeline scripts
+├── data/                    # Gitignored, regenerate with pipeline scripts
 │   ├── Ableton_12_manual.pdf
 │   ├── full_manual_text.txt
 │   └── chunks.jsonl
 │
-└── index/                   # Gitignored — regenerate with build_index.py
+└── index/                   # Committed so Streamlit Cloud can load it
     └── embeddings.parquet
 ```
 

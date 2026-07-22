@@ -1,3 +1,9 @@
+[server]
+# The watcher walks every module in sys.modules. transformers lazy-loads its
+# image processors, so each walk triggers an import that fails on the missing
+# torchvision and prints a traceback. Nothing here uses those modules.
+fileWatcherType = "none"
+
 [theme]
 primaryColor = "#FF6F61"
 backgroundColor = "#004D4D"

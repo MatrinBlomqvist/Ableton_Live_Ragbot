@@ -1,6 +1,9 @@
 google-genai==1.63.0
 numpy==2.4.2
 polars==1.38.1
+# Pulled in by streamlit. Pinned below 25 to avoid the segfault in
+# apache/arrow#50471; drop the pin once Arrow ships a fix.
+pyarrow==24.0.0
 pypdf==6.7.1
 python-dotenv==1.2.1
 sentence-transformers==5.2.3
